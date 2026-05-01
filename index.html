@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一日行程 · Day Planner</title>
+<style>
+  :root {
+    --bg: #f8f8f5;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #888888;
+    --accent: #2c2c2c;
+    --border: #ebebeb;
+    --warm: #e07b5a;
+    --cool: #5a8fc7;
+    --rain: #6b8ca4;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    padding: 20px 0 32px;
+  }
+  .date-display {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  /* Weather Card */
+  .weather-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .weather-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .weather-location {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .weather-temp {
+    font-size: 56px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .weather-icon {
+    font-size: 40px;
+  }
+  .weather-desc {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .weather-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .detail-item {}
+  .detail-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .detail-value {
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .rain-bar {
+    margin-top: 16px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rain-bar-fill {
+    height: 100%;
+    background: var(--rain);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 32px 0 12px;
+    padding-left: 4px;
+  }
+
+  /* Food Suggestion */
+  .suggestion-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .suggestion-emoji {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+  .suggestion-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .suggestion-desc {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .suggestion-tags {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  /* Shopping Links */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .link-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.15s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .link-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .link-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .link-icon.meituan { background: #ffd100; }
+  .link-icon.eleme { background: #0089ff; }
+  .link-icon.dianping { background: #ffc04a; }
+  .link-icon.jd { background: #e7332b; }
+  .link-info {}
+  .link-name { font-size: 14px; font-weight: 500; }
+  .link-desc { font-size: 11px; color: var(--muted); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* Loading / Error */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    color: #c0392b;
+    font-size: 13px;
+    background: #fdf0ed;
+    padding: 12px 16px;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="date-display" id="dateDisplay">---</div>
+    <h1>今日行程</h1>
+  </header>
+
+  <!-- Weather -->
+  <div class="weather-card" id="weatherCard">
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>获取天气中...</span>
+    </div>
+  </div>
+
+  <!-- Food suggestions -->
+  <div class="section-title">饮食建议</div>
+  <div class="suggestion-card" id="suggestionCard">
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>生成建议中...</span>
+    </div>
+  </div>
+
+  <!-- Shopping / Food delivery links -->
+  <div class="section-title">快速跳转</div>
+  <div class="links-grid">
+    <a class="link-card" href="https://waimai.meituan.com" target="_blank" rel="noopener">
+      <div class="link-icon meituan">🛵</div>
+      <div class="link-info">
+        <div class="link-name">美团外卖</div>
+        <div class="link-desc">外卖点餐 · 超市便利</div>
+      </div>
+    </a>
+    <a class="link-card" href="https://www.ele.me" target="_blank" rel="noopener">
+      <div class="link-icon eleme">📦</div>
+      <div class="link-info">
+        <div class="link-name">饿了么</div>
+        <div class="link-desc">美食外卖 · 新零售</div>
+      </div>
+    </a>
+    <a class="link-card" href="https://www.dianping.com" target="_blank" rel="noopener">
+      <div class="link-icon dianping">⭐</div>
+      <div class="link-info">
+        <div class="link-name">大众点评</div>
+        <div class="link-desc">餐厅推荐 · 优惠团购</div>
+      </div>
+    </a>
+    <a class="link-card" href="https://daojia.jd.com" target="_blank" rel="noopener">
+      <div class="link-icon jd">🏪</div>
+      <div class="link-info">
+        <div class="link-name">京东到家</div>
+        <div class="link-desc">超市生鲜 · 即时配送</div>
+      </div>
+    </a>
+  </div>
+
+  <footer>One Day · One Plan</footer>
+</div>
+
+<script>
+// ========== Weather Icons ==========
+const weatherIcons = {
+  0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
+  45: '🌫️', 48: '🌫️',
+  51: '🌦️', 53: '🌦️', 55: '🌧️',
+  61: '🌧️', 63: '🌧️', 65: '🌧️',
+  71: '🌨️', 73: '🌨️', 75: '🌨️',
+  80: '🌦️', 81: '🌧️', 82: '⛈️',
+  95: '⛈️', 96: '⛈️', 99: '⛈️'
+};
+
+const weatherLabels = {
+  0: '晴朗', 1: '大部晴朗', 2: '多云', 3: '阴天',
+  45: '雾', 48: '雾凇',
+  51: '小毛毛雨', 53: '毛毛雨', 55: '大毛毛雨',
+  61: '小雨', 63: '中雨', 65: '大雨',
+  71: '小雪', 73: '中雪', 75: '大雪',
+  80: '阵雨', 81: '中阵雨', 82: '大阵雨',
+  95: '雷暴', 96: '冰雹雷暴', 99: '大冰雹雷暴'
+};
+
+// ========== Food Suggestions ==========
+function getMealSuggestion(temp, weatherCode, hour) {
+  const isHot = temp >= 28;
+  const isWarm = temp >= 20 && temp < 28;
+  const isCool = temp >= 10 && temp < 20;
+  const isCold = temp < 10;
+  const isRainy = [51,53,55,61,63,65,80,81,82,95,96,99].includes(weatherCode);
+  const isMorning = hour < 11;
+  const isNoon = hour >= 11 && hour < 14;
+  const isAfternoon = hour >= 14 && hour < 17;
+  const isEvening = hour >= 17;
+
+  if (isRainy && isCold) {
+    return {
+      emoji: '🍲',
+      title: '火锅 · 暖汤',
+      desc: '阴冷雨天最适合一锅热气腾腾的汤锅，温暖从胃开始。',
+      tags: ['火锅', '羊肉汤', '砂锅粥', '姜茶']
+    };
+  }
+  if (isRainy && isHot) {
+    return {
+      emoji: '🍜',
+      title: '酸辣开胃 · 汤面',
+      desc: '闷热雨天来一碗酸辣粉或越南河粉，驱散湿气。',
+      tags: ['越南河粉', '酸辣粉', '冬阴功', '凉茶']
+    };
+  }
+  if (isRainy) {
+    return {
+      emoji: '🥘',
+      title: '暖锅 · 小煮',
+      desc: '雨天最适合一份温暖的煮物料理，comfort food 首选。',
+      tags: ['麻辣烫', '馄饨', '石锅拌饭', '热巧克力']
+    };
+  }
+  if (isHot && isNoon) {
+    return {
+      emoji: '🥗',
+      title: '轻食 · 沙拉',
+      desc: '炎炎正午，一份清爽的沙拉或凉面最解暑。',
+      tags: ['凉面', '沙拉碗', '冷泡茶', '水果拼盘']
+    };
+  }
+  if (isHot && isEvening) {
+    return {
+      emoji: '🍺',
+      title: '烧烤 · 小酌',
+      desc: '热天傍晚适合户外烧烤配冰啤酒，或者一份清甜的海鲜。',
+      tags: ['烧烤', '海鲜', '冰啤酒', '凉菜']
+    };
+  }
+  if (isCold && isMorning) {
+    return {
+      emoji: '🥣',
+      title: '热粥 · 豆浆',
+      desc: '寒冷早晨，一碗热粥配油条或一杯醇厚豆浆，暖身醒神。',
+      tags: ['皮蛋瘦肉粥', '豆浆油条', '煎饼果子', '热牛奶']
+    };
+  }
+  if (isCold && isEvening) {
+    return {
+      emoji: '🍖',
+      title: '烤肉 · 炖菜',
+      desc: '低温夜晚需要高热量，烤肉或一锅炖菜都是好选择。',
+      tags: ['红烧肉', '炖牛腩', '部队锅', '热红酒']
+    };
+  }
+  if (isWarm && isNoon) {
+    return {
+      emoji: '🍱',
+      title: '定食 · 简餐',
+      desc: '舒适的温度，一份精致的日式定食或盖饭恰到好处。',
+      tags: ['牛丼', '照烧鸡腿', '味噌汤', '抹茶']
+    };
+  }
+  if (isMorning) {
+    return {
+      emoji: '🥐',
+      title: '面包 · 咖啡',
+      desc: '一个美好的早晨从可颂和手冲咖啡开始。',
+      tags: ['可颂', '手冲咖啡', '班尼迪蛋', '鲜榨果汁']
+    };
+  }
+
+  return {
+    emoji: '🍽️',
+    title: '均衡美食',
+    desc: '根据你的口味偏好探索身边的优质餐厅。',
+    tags: ['炒菜', '煲仔饭', '茶餐厅', '时令鲜果']
+  };
+}
+
+// ========== Init ==========
+async function init() {
+  // Date
+  const now = new Date();
+  const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+  const dateStr = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
+  document.getElementById('dateDisplay').textContent = dateStr;
+
+  // Geolocation
+  if (!navigator.geolocation) {
+    showWeatherError('浏览器不支持定位，无法获取当地天气。');
+    showSuggestionFallback();
+    return;
+  }
+
+  try {
+    const pos = await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        timeout: 10000,
+        enableHighAccuracy: false
+      });
+    });
+
+    const { latitude, longitude } = pos.coords;
+    await fetchWeather(latitude, longitude, now.getHours());
+  } catch (e) {
+    console.warn('Geolocation failed:', e.message);
+    // Fallback: use Beijing coordinates
+    showWeatherError('定位失败，已使用默认城市（北京）的天气。');
+    await fetchWeather(39.9042, 116.4074, now.getHours());
+  }
+}
+
+async function fetchWeather(lat, lon, hour) {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m&timezone=auto`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.current) throw new Error('No weather data');
+
+    const c = data.current;
+    renderWeather({
+      temp: Math.round(c.temperature_2m),
+      feelsLike: Math.round(c.apparent_temperature),
+      humidity: c.relative_humidity_2m,
+      code: c.weather_code,
+      rainProb: c.precipitation_probability || 0,
+      windSpeed: c.wind_speed_10m,
+      location: data.timezone || '当前位置'
+    });
+
+    renderSuggestion(c.temperature_2m, c.weather_code, hour);
+  } catch (e) {
+    console.error('Weather fetch failed:', e);
+    showWeatherError('天气数据获取失败，请稍后重试。');
+    showSuggestionFallback();
+  }
+}
+
+function renderWeather(w) {
+  const icon = weatherIcons[w.code] || '🌡️';
+  const label = weatherLabels[w.code] || '未知';
+
+  document.getElementById('weatherCard').innerHTML = `
+    <div class="weather-header">
+      <div>
+        <div class="weather-location">📍 ${w.location}</div>
+      </div>
+    </div>
+    <div class="weather-main">
+      <div class="weather-icon">${icon}</div>
+      <div>
+        <div class="weather-temp">${w.temp}°</div>
+        <div class="weather-desc">${label} · 体感 ${w.feelsLike}°</div>
+      </div>
+    </div>
+    <div class="rain-bar">
+      <div class="rain-bar-fill" style="width:${w.rainProb}%"></div>
+    </div>
+    <div class="weather-details">
+      <div class="detail-item">
+        <div class="detail-label">降雨率</div>
+        <div class="detail-value">${w.rainProb}%</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">湿度</div>
+        <div class="detail-value">${w.humidity}%</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">风速</div>
+        <div class="detail-value">${w.windSpeed} km/h</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSuggestion(temp, code, hour) {
+  const s = getMealSuggestion(temp, code, hour);
+  document.getElementById('suggestionCard').innerHTML = `
+    <div class="suggestion-emoji">${s.emoji}</div>
+    <div class="suggestion-title">${s.title}</div>
+    <div class="suggestion-desc">${s.desc}</div>
+    <div class="suggestion-tags">
+      ${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+    </div>
+  `;
+}
+
+function showWeatherError(msg) {
+  document.getElementById('weatherCard').innerHTML = `
+    <div class="error-msg">${msg}</div>
+  `;
+}
+
+function showSuggestionFallback() {
+  const now = new Date();
+  const s = getMealSuggestion(20, 0, now.getHours());
+  renderSuggestion(20, 0, now.getHours());
+}
+
+init();
+</script>
+</body>
+</html>
